@@ -1,0 +1,1481 @@
+                <!-- Spotify Stack (LIFO) -->
+                <div id="spotify-demo" class="tab-content active">
+                    <div class="spotify-stack">
+                        <div class="demo-title" style="color: white;">
+                            🎧 Stack ADT Implementation: Spotify's "Play Next" Feature
+                        </div>
+                        <div style="background: rgba(255,255,255,0.1); border-radius: 10px; padding: 15px; margin-bottom: 20px;">
+                            <p style="color: #1DB954; font-size: 1.1em; margin-bottom: 10px;">
+                                <strong>How Stack (LIFO) Works:</strong>
+                            </p>
+                            <p style="color: white; line-height: 1.8;">
+                                Imagine stacking plates 🍽️ - you can only add to the TOP and take from the TOP. The last song you add with "Play Next" will be the first one to play!
+                            </p>
+                        </div>
+                        <div style="background: rgba(0,0,0,0.3); border-radius: 10px; padding: 15px; margin-bottom: 20px;">
+                            <p style="color: white; font-family: monospace;">
+                                📚 <strong>Stack Operations:</strong><br>
+                                • PUSH: Add element to TOP<br>
+                                • POP: Remove element from TOP<br>
+                                • PEEK: View TOP without removing<br>
+                                • isEmpty: Check if stack is empty<br>
+                                ⚡ <strong>Time Complexity:</strong> O(1) for all operations
+                            </p>
+                        </div>
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                            <input type="text" id="songInput" placeholder="Add a song title..." style="flex: 1; min-width: 200px;">
+                            <button onclick="addSong()">🎵 PUSH (Add to Top)</button>
+                            <button onclick="playNow()">▶️ POP (Play from Top)</button>
+                            <button onclick="peekSong()">👁️ PEEK</button>
+                            <button onclick="clearPlaylist()">🗑️ Clear</button>
+                        </div>
+                        <div id="spotifyDisplay" class="visual-display" style="background: rgba(0,0,0,0.8); margin-top: 20px;">
+                            <p style="color: white;">Stack is empty. PUSH some songs to see LIFO in action! 🎶</p>
+                        </div>
+                        <p id="spotifyMessage" style="color: white; margin-top: 15px; font-weight: bold;">Stack Status: EMPTY</p>
+                    </div>
+                </div><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ADTs: The Data Structures Behind Your Apps 🚀</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '✨';
+            position: fixed;
+            font-size: 100px;
+            opacity: 0.1;
+            animation: float 20s infinite;
+            top: 10%;
+            left: 10%;
+        }
+
+        body::after {
+            content: '🎮';
+            position: fixed;
+            font-size: 80px;
+            opacity: 0.1;
+            animation: float 15s infinite reverse;
+            bottom: 10%;
+            right: 10%;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-50px) rotate(180deg); }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            position: relative;
+        }
+
+        header {
+            background: linear-gradient(135deg, #FF006E, #8338EC, #3A86FF);
+            color: white;
+            padding: 50px 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        h1 {
+            font-size: 2.8em;
+            margin-bottom: 15px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+            font-weight: 800;
+        }
+
+        .subtitle {
+            font-size: 1.3em;
+            opacity: 0.95;
+            font-weight: 500;
+        }
+
+        .vibe-check {
+            background: rgba(255,255,255,0.2);
+            border-radius: 20px;
+            padding: 15px 30px;
+            display: inline-block;
+            margin-top: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .section {
+            margin-bottom: 50px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.6s forwards;
+        }
+
+        .section:nth-child(1) { animation-delay: 0.1s; }
+        .section:nth-child(2) { animation-delay: 0.2s; }
+        .section:nth-child(3) { animation-delay: 0.3s; }
+        .section:nth-child(4) { animation-delay: 0.4s; }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h2 {
+            color: #8338EC;
+            margin-bottom: 25px;
+            font-size: 2em;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .emoji-header {
+            font-size: 1.2em;
+        }
+
+        .card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+            border: 2px solid #8338EC;
+        }
+
+        .meme-card {
+            background: linear-gradient(135deg, #FFEE00 0%, #FF00FF 100%);
+            color: white;
+            text-align: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            padding: 40px;
+            border-radius: 20px;
+            margin: 30px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .meme-card::before {
+            content: '💯';
+            position: absolute;
+            font-size: 100px;
+            opacity: 0.2;
+            right: -20px;
+            bottom: -20px;
+            transform: rotate(-15deg);
+        }
+
+        .interactive-demo {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin: 25px 0;
+            border: 3px solid #f0f0f0;
+            position: relative;
+        }
+
+        .demo-title {
+            font-size: 1.3em;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: #f0f0f0;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tab::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(131,56,236,0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .tab:hover::before {
+            left: 100%;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #8338EC, #3A86FF);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .tab-content.active {
+            display: block !important;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        button {
+            background: linear-gradient(135deg, #8338EC, #3A86FF);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 15px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 8px 4px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255,255,255,0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        button:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(131, 56, 236, 0.3);
+        }
+
+        input {
+            padding: 12px 20px;
+            border-radius: 12px;
+            border: 2px solid #e0e0e0;
+            font-size: 16px;
+            transition: all 0.3s;
+            margin: 0 5px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #8338EC;
+            box-shadow: 0 0 0 3px rgba(131, 56, 236, 0.1);
+        }
+
+        .spotify-stack {
+            background: #1DB954;
+            border-radius: 20px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .instagram-stack {
+            background: linear-gradient(45deg, #405DE6, #5B51D8, #833AB4, #C13584, #E1306C, #FD1D1D);
+            border-radius: 20px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .netflix-queue {
+            background: #E50914;
+            border-radius: 20px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .song-item, .story-item, .show-item {
+            background: rgba(255,255,255,0.95);
+            padding: 12px 20px;
+            margin: 8px 0;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .song-item:hover, .story-item:hover, .show-item:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .icon-emoji {
+            font-size: 1.5em;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #FF006E, #8338EC);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            opacity: 0;
+            transform: translateX(400px);
+            transition: all 0.5s;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .visual-display {
+            min-height: 150px;
+            background: rgba(255,255,255,0.5);
+            border-radius: 15px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+            border: 2px dashed #8338EC;
+        }
+
+        .data-item {
+            padding: 15px 25px;
+            border-radius: 12px;
+            font-weight: bold;
+            color: white;
+            animation: popIn 0.4s;
+            position: relative;
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: scale(0) rotate(180deg);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.1) rotate(90deg);
+            }
+            100% {
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+            }
+        }
+
+        .quiz-container {
+            background: linear-gradient(135deg, #3A86FF, #8338EC);
+            border-radius: 20px;
+            padding: 30px;
+            color: white;
+        }
+
+        .quiz-option {
+            background: rgba(255,255,255,0.2);
+            padding: 18px;
+            margin: 12px 0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            backdrop-filter: blur(10px);
+            border: 2px solid transparent;
+        }
+
+        .quiz-option:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateX(10px);
+            border: 2px solid white;
+        }
+
+        .quiz-option.correct {
+            background: #4CAF50;
+            animation: correctPulse 0.6s;
+        }
+
+        .quiz-option.incorrect {
+            background: #f44336;
+            animation: shake 0.5s;
+        }
+
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 40px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 25px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00F260, #0575E6);
+            width: 0%;
+            transition: width 1s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 25px 0;
+        }
+
+        .comparison-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s;
+            border: 3px solid transparent;
+        }
+
+        .comparison-card:hover {
+            border-color: #8338EC;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(131, 56, 236, 0.2);
+        }
+
+        .feature-list {
+            text-align: left;
+            margin-top: 15px;
+        }
+
+        .feature-list li {
+            margin: 10px 0;
+            list-style: none;
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .feature-list li::before {
+            content: '✨';
+            position: absolute;
+            left: 0;
+        }
+
+        .fun-fact {
+            background: linear-gradient(135deg, #FFE15D, #F49D1A);
+            color: #333;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            font-size: 1.1em;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .fun-fact::before {
+            content: '💡';
+            position: absolute;
+            font-size: 60px;
+            opacity: 0.2;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+    </style>
+</head>
+<body>
+    <div id="notification" class="notification"></div>
+    
+    <div class="container">
+        <header>
+            <h1>🚀 ADTs: The Secret Sauce Behind Your Fav Apps</h1>
+            <p class="subtitle">How Instagram Stories, Spotify Playlists, and Netflix Work Under the Hood</p>
+            <div class="vibe-check">
+                <span class="emoji-header">⚡</span> Level Up Your CS Game 
+                <span class="emoji-header">⚡</span>
+            </div>
+        </header>
+
+        <div class="content">
+            <!-- Intro Section -->
+            <div class="section">
+                <div class="meme-card">
+                    POV: You're about to understand why your Spotify queue actually makes sense 🎵
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 1: What are ADTs? -->
+            <div class="section">
+                <h2><span class="emoji-header">🎯</span> No Cap, What Even Are ADTs?</h2>
+                
+                <div class="card">
+                    <h3>First Things First: The Definition 📖</h3>
+                    <p style="font-size: 1.2em; line-height: 1.8; margin-bottom: 20px;">
+                        <strong>Abstract Data Types (ADTs)</strong> are like blueprints or contracts that define:
+                    </p>
+                    <ul style="margin: 20px 0; line-height: 2.2; list-style: none;">
+                        <li>📊 <strong>What data gets stored</strong> (the structure)</li>
+                        <li>⚙️ <strong>What operations you can do</strong> (the behavior)</li>
+                        <li>📐 <strong>The rules these operations follow</strong> (the constraints)</li>
+                    </ul>
+                    <div style="background: #f0f9ff; border-left: 4px solid #3B82F6; padding: 15px; border-radius: 8px; margin-top: 20px;">
+                        <strong>💡 Think of it like this:</strong> An ADT is like saying "I need something that acts like a line at Starbucks" without caring if it's made with arrays, linked lists, or whatever. It's WHAT it does, not HOW it's built.
+                    </div>
+                </div>
+
+                <div class="fun-fact">
+                    <strong>Why Should You Care?</strong> Because every app you use implements ADTs! Instagram stories? That's a Circular Queue. Spotify's play next? That's a Stack. Your browser's back button? Linked List. You're literally interacting with ADTs all day, every day!
+                </div>
+
+                <div class="card" style="background: linear-gradient(135deg, #FFF3E0, #FFE0B2);">
+                    <h3 style="color: #FF6B35;">🔑 The Universal ADT Operations</h3>
+                    <p style="margin-bottom: 20px;">No matter which ADT you're using, they all support these fundamental operations:</p>
+                    <div class="comparison-grid">
+                        <div class="comparison-card">
+                            <span class="emoji-header">🎬</span>
+                            <h4>Initialize</h4>
+                            <p><strong>What:</strong> Create empty structure</p>
+                            <p><strong>Example:</strong> New Spotify playlist = empty</p>
+                        </div>
+                        <div class="comparison-card">
+                            <span class="emoji-header">➕</span>
+                            <h4>Add/Insert</h4>
+                            <p><strong>What:</strong> Put data in</p>
+                            <p><strong>Example:</strong> Add song to playlist</p>
+                        </div>
+                        <div class="comparison-card">
+                            <span class="emoji-header">🗑️</span>
+                            <h4>Remove/Delete</h4>
+                            <p><strong>What:</strong> Take data out</p>
+                            <p><strong>Example:</strong> Delete that cringe post</p>
+                        </div>
+                        <div class="comparison-card">
+                            <span class="emoji-header">🔍</span>
+                            <h4>Find/Search</h4>
+                            <p><strong>What:</strong> Locate specific data</p>
+                            <p><strong>Example:</strong> Find that saved TikTok</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="background: linear-gradient(135deg, #E0F2FE, #DBEAFE);">
+                    <h3 style="color: #0369A1;">📚 The Main ADT Types We'll Learn</h3>
+                    <p style="margin-bottom: 20px; font-size: 1.1em;">
+                        Each ADT has different rules for how data flows in and out. Let's see them in action with apps you already use:
+                    </p>
+                    <div class="comparison-grid">
+                        <div class="comparison-card">
+                            <h4>📚 Stack (LIFO)</h4>
+                            <p><strong>Rule:</strong> Last In, First Out</p>
+                            <p><strong>Like:</strong> Stack of plates - take from top</p>
+                            <p><strong>App:</strong> Ctrl+Z undo, Spotify play next</p>
+                        </div>
+                        <div class="comparison-card">
+                            <h4>🎬 Queue (FIFO)</h4>
+                            <p><strong>Rule:</strong> First In, First Out</p>
+                            <p><strong>Like:</strong> Line at Starbucks</p>
+                            <p><strong>App:</strong> Netflix watchlist, print queue</p>
+                        </div>
+                        <div class="comparison-card">
+                            <h4>🔗 Linked List</h4>
+                            <p><strong>Rule:</strong> Nodes point to next</p>
+                            <p><strong>Like:</strong> Treasure hunt clues</p>
+                            <p><strong>App:</strong> Browser history, music playlist</p>
+                        </div>
+                        <div class="comparison-card">
+                            <h4>🔄 Circular Queue</h4>
+                            <p><strong>Rule:</strong> End connects to start</p>
+                            <p><strong>Like:</strong> Roundabout/carousel</p>
+                            <p><strong>App:</strong> Instagram stories loop</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 2: Interactive Demos -->
+            <div class="section">
+                <h2><span class="emoji-header">🎮</span> Try It Yourself: Interactive ADT Playground</h2>
+                
+                <div class="meme-card">
+                    Time to get your hands dirty! 💪 Play with these live demos to see how each ADT works:
+                </div>
+
+                <div class="card" style="background: #f8f9fa; padding: 30px;">
+                    <!-- Tabs -->
+                    <div class="tabs">
+                        <div class="tab active" onclick="switchADTTab('spotify')">🎵 Stack Demo (Spotify)</div>
+                        <div class="tab" onclick="switchADTTab('netflix')">📺 Queue Demo (Netflix)</div>
+                        <div class="tab" onclick="switchADTTab('browser')">🌐 Linked List Demo</div>
+                        <div class="tab" onclick="switchADTTab('insta')">📸 Circular Queue Demo</div>
+                    </div>
+
+                    <!-- Demo Content Area -->
+                    <div style="margin-top: 20px;">
+                        <!-- Spotify Stack (LIFO) -->
+                        <div id="spotify-demo" class="tab-content active">
+                    <div class="spotify-stack">
+                        <div class="demo-title" style="color: white;">
+                            🎧 Spotify "Play Next" Feature (Stack - LIFO)
+                        </div>
+                        <p style="color: white; margin-bottom: 20px;">
+                            When you hit "Play Next," songs stack up. The last one you add plays first!
+                        </p>
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                            <input type="text" id="songInput" placeholder="Add a song title..." style="flex: 1; min-width: 200px;">
+                            <button onclick="addSong()">🎵 Play Next</button>
+                            <button onclick="playNow()">▶️ Play Now</button>
+                            <button onclick="clearPlaylist()">🗑️ Clear</button>
+                        </div>
+                        <div id="spotifyDisplay" class="visual-display" style="background: rgba(0,0,0,0.8); margin-top: 20px;">
+                            <p style="color: white;">Your queue is empty. Add some bops! 🎶</p>
+                        </div>
+                        <p id="spotifyMessage" style="color: white; margin-top: 15px; font-weight: bold;"></p>
+                    </div>
+                        </div>
+
+                        <!-- Netflix Queue (FIFO) -->
+                        <div id="netflix-demo" class="tab-content" style="display: none;">
+                    <div class="netflix-queue">
+                        <div class="demo-title" style="color: white;">
+                            📺 Queue ADT Implementation: Netflix Watchlist
+                        </div>
+                        <div style="background: rgba(255,255,255,0.1); border-radius: 10px; padding: 15px; margin-bottom: 20px;">
+                            <p style="color: #E50914; font-size: 1.1em; margin-bottom: 10px;">
+                                <strong>How Queue (FIFO) Works:</strong>
+                            </p>
+                            <p style="color: white; line-height: 1.8;">
+                                Like standing in line at Starbucks ☕ - first person in line gets served first. First show you add is the first one you'll watch!
+                            </p>
+                        </div>
+                        <div style="background: rgba(0,0,0,0.3); border-radius: 10px; padding: 15px; margin-bottom: 20px;">
+                            <p style="color: white; font-family: monospace;">
+                                📋 <strong>Queue Operations:</strong><br>
+                                • ENQUEUE: Add to REAR (back of line)<br>
+                                • DEQUEUE: Remove from FRONT<br>
+                                • FRONT: View first element<br>
+                                • REAR: View last element<br>
+                                ⚡ <strong>Time Complexity:</strong> O(1) for all operations
+                            </p>
+                        </div>
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                            <input type="text" id="showInput" placeholder="Add a show..." style="flex: 1; min-width: 200px;">
+                            <button onclick="addShow()">➕ ENQUEUE (Add to Back)</button>
+                            <button onclick="watchNext()">▶️ DEQUEUE (Watch Front)</button>
+                            <button onclick="peekFront()">👁️ PEEK FRONT</button>
+                            <button onclick="clearShows()">🗑️ Clear</button>
+                        </div>
+                        <div id="netflixDisplay" class="visual-display" style="background: rgba(0,0,0,0.8); margin-top: 20px;">
+                            <p style="color: white;">Queue is EMPTY. Add shows to see FIFO in action! 🍿</p>
+                        </div>
+                        <p id="netflixMessage" style="color: white; margin-top: 15px; font-weight: bold;">Front = NULL | Rear = NULL</p>
+                    </div>
+                        </div>
+
+                        <!-- Browser History (Linked List) -->
+                        <div id="browser-demo" class="tab-content" style="display: none;">
+                    <div class="interactive-demo" style="background: linear-gradient(135deg, #4285F4, #34A853);">
+                        <div class="demo-title" style="color: white;">
+                            🌐 Singly Linked List ADT: Browser History
+                        </div>
+                        <div style="background: rgba(255,255,255,0.2); border-radius: 10px; padding: 15px; margin-bottom: 20px;">
+                            <p style="color: white; font-size: 1.1em; margin-bottom: 10px;">
+                                <strong>How Linked Lists Work:</strong>
+                            </p>
+                            <p style="color: white; line-height: 1.8;">
+                                Like a treasure hunt 🗺️ - each clue (node) points to the next one. Each webpage remembers the next page you visited!
+                            </p>
+                        </div>
+                        <div style="background: rgba(255,255,255,0.15); border-radius: 10px; padding: 15px; margin-bottom: 20px;">
+                            <p style="color: white; font-family: monospace;">
+                                🔗 <strong>Linked List Structure:</strong><br>
+                                • NODE = [DATA | NEXT pointer]<br>
+                                • HEAD: Points to first node<br>
+                                • Each node points to next (or NULL)<br>
+                                <strong>Operations:</strong> INSERT, DELETE, SEARCH<br>
+                                ⚡ <strong>Insert at Head:</strong> O(1) | <strong>Search:</strong> O(n)
+                            </p>
+                        </div>
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                            <input type="text" id="urlInput" placeholder="Enter URL..." style="flex: 1; min-width: 200px;">
+                            <input type="number" id="urlPosition" placeholder="Position (0=start)" style="width: 140px;">
+                            <button onclick="visitSite()">🔗 INSERT</button>
+                            <button onclick="deleteSite()">🗑️ DELETE</button>
+                            <button onclick="findSite()">🔍 FIND</button>
+                            <button onclick="clearHistory()">🧹 Clear</button>
+                        </div>
+                        <div id="browserDisplay" class="visual-display" style="background: white; margin-top: 20px;">
+                            <p style="color: #666;">HEAD → NULL (Empty List)</p>
+                        </div>
+                        <p id="browserMessage" style="color: white; margin-top: 15px; font-weight: bold;">List Status: HEAD = NULL</p>
+                    </div>
+                        </div>
+
+                        <!-- Instagram Stories (Circular Queue) -->
+                        <div id="insta-demo" class="tab-content" style="display: none;">
+                    <div class="instagram-stack">
+                        <div class="demo-title" style="color: white;">
+                            📸 Circular Queue ADT: Instagram Stories
+                        </div>
+                        <div style="background: rgba(255,255,255,0.2); border-radius: 10px; padding: 15px; margin-bottom: 20px;">
+                            <p style="color: white; font-size: 1.1em; margin-bottom: 10px;">
+                                <strong>How Circular Queue Works:</strong>
+                            </p>
+                            <p style="color: white; line-height: 1.8;">
+                                Like a carousel 🎠 - when you reach the end, it loops back to the beginning! Perfect for Instagram stories that cycle through continuously.
+                            </p>
+                        </div>
+                        <div style="background: rgba(255,255,255,0.15); border-radius: 10px; padding: 15px; margin-bottom: 20px;">
+                            <p style="color: white; font-family: monospace;">
+                                🔄 <strong>Circular Queue Magic:</strong><br>
+                                • Uses array but connects end to start<br>
+                                • REAR = (REAR + 1) % SIZE<br>
+                                • Full when: (REAR + 1) % SIZE == FRONT<br>
+                                • Empty when: FRONT == -1<br>
+                                💡 <strong>Benefit:</strong> No wasted space like linear queue!
+                            </p>
+                        </div>
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                            <input type="text" id="storyInput" placeholder="@username's story..." style="flex: 1; min-width: 200px;">
+                            <button onclick="addStory()">📸 ENQUEUE Story</button>
+                            <button onclick="viewNext()">➡️ NEXT (Circular)</button>
+                            <button onclick="clearStories()">🗑️ CLEAR ALL</button>
+                        </div>
+                        <div id="storyDisplay" class="visual-display" style="background: rgba(255,255,255,0.1); margin-top: 20px;">
+                            <p style="color: white;">No stories yet. Add some to see the circular magic! 📱</p>
+                        </div>
+                        <p id="storyMessage" style="color: white; margin-top: 15px; font-weight: bold;">Circular Queue[6]: EMPTY</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 2: Data Types Overview -->
+            <div class="section">
+                <h2><span class="emoji-header">📊</span> The Data Type Multiverse</h2>
+                
+                <div class="tabs">
+                    <div class="tab active" onclick="switchTab('primitive')">🔤 Basic Types</div>
+                    <div class="tab" onclick="switchTab('nonprimitive')">🏗️ Complex Types</div>
+                    <div class="tab" onclick="switchTab('realworld')">🌍 IRL Examples</div>
+                </div>
+                
+                <div id="primitive" class="tab-content active">
+                    <div class="card">
+                        <h3>The OG Data Types (Primitive)</h3>
+                        <p>These are your atomic building blocks - indivisible and built into the language:</p>
+                        
+                        <div class="comparison-grid">
+                            <div class="comparison-card">
+                                <h3>🔢 Integer (int)</h3>
+                                <p><strong>Size:</strong> 4 bytes (32 bits)</p>
+                                <p><strong>Range:</strong> -2^31 to 2^31-1</p>
+                                <p>Your follower count, likes, streaks</p>
+                                <code style="display: block; margin-top: 10px; padding: 10px; background: #f0f0f0; border-radius: 8px;">
+                                    int followers = 1337;<br>
+                                    int streak = 420;
+                                </code>
+                            </div>
+                            
+                            <div class="comparison-card">
+                                <h3>💯 Float/Double</h3>
+                                <p><strong>Float:</strong> 4 bytes (7 digits precision)</p>
+                                <p><strong>Double:</strong> 8 bytes (15 digits precision)</p>
+                                <p>GPA, crypto prices, ratings</p>
+                                <code style="display: block; margin-top: 10px; padding: 10px; background: #f0f0f0; border-radius: 8px;">
+                                    float gpa = 3.85f;<br>
+                                    double bitcoin = 45231.69;
+                                </code>
+                            </div>
+                            
+                            <div class="comparison-card">
+                                <h3>📝 Character (char)</h3>
+                                <p><strong>Size:</strong> 1 byte (8 bits)</p>
+                                <p><strong>Values:</strong> ASCII/Unicode</p>
+                                <p>Single emoji, grade, key press</p>
+                                <code style="display: block; margin-top: 10px; padding: 10px; background: #f0f0f0; border-radius: 8px;">
+                                    char grade = 'A';<br>
+                                    char emoji = '🔥';
+                                </code>
+                            </div>
+                            
+                            <div class="comparison-card">
+                                <h3>✅ Boolean (bool)</h3>
+                                <p><strong>Size:</strong> 1 bit (logically)</p>
+                                <p><strong>Values:</strong> true/false only</p>
+                                <p>isVerified, hasNetflix, isOnline</p>
+                                <code style="display: block; margin-top: 10px; padding: 10px; background: #f0f0f0; border-radius: 8px;">
+                                    bool isVerified = true;<br>
+                                    bool hasNetflix = false;
+                                </code>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="nonprimitive" class="tab-content">
+                    <div class="card">
+                        <h3>The Power-Ups (Non-Primitive / ADTs)</h3>
+                        <p>Composite structures built from primitives - these are your actual ADTs:</p>
+                        
+                        <div class="comparison-grid">
+                            <div class="comparison-card">
+                                <h3>📦 Arrays (Static ADT)</h3>
+                                <p><strong>Memory:</strong> Contiguous allocation</p>
+                                <p><strong>Access:</strong> O(1) by index</p>
+                                <p><strong>IRL:</strong> Saved posts, photo gallery</p>
+                                <ul class="feature-list">
+                                    <li>Fixed size (static)</li>
+                                    <li>Random access</li>
+                                    <li>Cache-friendly</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="comparison-card">
+                                <h3>🔗 Linked Lists (Dynamic ADT)</h3>
+                                <p><strong>Memory:</strong> Non-contiguous nodes</p>
+                                <p><strong>Access:</strong> O(n) sequential</p>
+                                <p><strong>IRL:</strong> Browser history, music playlist</p>
+                                <ul class="feature-list">
+                                    <li>Dynamic size</li>
+                                    <li>Pointer-based</li>
+                                    <li>Easy insertion O(1)</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="comparison-card">
+                                <h3>🌳 Trees (Hierarchical ADT)</h3>
+                                <p><strong>Structure:</strong> Root + children nodes</p>
+                                <p><strong>Search:</strong> O(log n) if balanced</p>
+                                <p><strong>IRL:</strong> File system, Reddit threads</p>
+                                <ul class="feature-list">
+                                    <li>Parent-child links</li>
+                                    <li>Recursive structure</li>
+                                    <li>BST, AVL, B-trees</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="comparison-card">
+                                <h3>🕸️ Graphs (Network ADT)</h3>
+                                <p><strong>Components:</strong> Vertices + Edges</p>
+                                <p><strong>Types:</strong> Directed/Undirected</p>
+                                <p><strong>IRL:</strong> Social networks, maps</p>
+                                <ul class="feature-list">
+                                    <li>Complex relationships</li>
+                                    <li>Cycles allowed</li>
+                                    <li>DFS/BFS traversal</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="realworld" class="tab-content">
+                    <div class="card">
+                        <h3>ADTs in Your Daily Scroll 📱</h3>
+                        
+                        <div class="fun-fact">
+                            <strong>Instagram:</strong> Uses a <em>Graph</em> for your social network, <em>Stack</em> for story views, <em>Queue</em> for post uploads!
+                        </div>
+                        
+                        <div class="fun-fact" style="background: linear-gradient(135deg, #1DB954, #191414);">
+                            <strong style="color: white;">Spotify:</strong> <span style="color: white;">Uses <em>Linked Lists</em> for playlists, <em>Stack</em> for "Play Next", <em>Queue</em> for radio stations!</span>
+                        </div>
+                        
+                        <div class="fun-fact" style="background: linear-gradient(135deg, #5865F2, #7289DA);">
+                            <strong style="color: white;">Discord:</strong> <span style="color: white;">Uses <em>Queue</em> for message sending, <em>Tree</em> for server channels, <em>Hash Tables</em> for user lookup!</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 3: Linear vs Non-Linear -->
+            <div class="section">
+                <h2><span class="emoji-header">🔄</span> Linear vs Non-Linear (The Plot Twist)</h2>
+                
+                <div class="card">
+                    <h3>📏 Linear Data Structures = Sequential Access Pattern</h3>
+                    <p style="font-size: 1.1em;">Elements arranged in sequence where each element has at most one predecessor and one successor:</p>
+                    
+                    <div class="meme-card" style="background: linear-gradient(135deg, #00C9FF, #92FE9D); margin: 20px 0;">
+                        Linear ADT = Standing in line at Starbucks ☕<br>
+                        One person after another (Sequential Access)
+                    </div>
+                    
+                    <ul style="margin-top: 20px; line-height: 2.5; font-size: 1.1em;">
+                        <li>📱 <strong>Arrays (Static Linear ADT):</strong> Camera roll - O(1) random access by index</li>
+                        <li>🔗 <strong>Linked Lists (Dynamic Linear ADT):</strong> YouTube history - O(n) sequential traversal</li>
+                        <li>📚 <strong>Stacks (LIFO Linear ADT):</strong> Ctrl+Z undo - O(1) PUSH/POP at TOP only</li>
+                        <li>🎬 <strong>Queues (FIFO Linear ADT):</strong> Twitter timeline - O(1) ENQUEUE/DEQUEUE</li>
+                        <li>🔄 <strong>Circular Queue:</strong> Instagram stories - REAR connects back to FRONT</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h3>🌐 Non-Linear Data Structures = Multi-Path Access</h3>
+                    <p style="font-size: 1.1em;">Elements can have multiple predecessors/successors, forming complex relationships:</p>
+                    
+                    <div class="meme-card" style="background: linear-gradient(135deg, #FC466B, #3F5EFB); margin: 20px 0;">
+                        Non-Linear ADT = Your Instagram explore page 🔍<br>
+                        Everything's connected in multiple ways (Graph Structure)
+                    </div>
+                    
+                    <ul style="margin-top: 20px; line-height: 2.5; font-size: 1.1em;">
+                        <li>🌳 <strong>Binary Trees (Hierarchical ADT):</strong> Reddit threads - Each node has ≤2 children</li>
+                        <li>🕸️ <strong>Graphs (Network ADT):</strong> LinkedIn network - Vertices connected by edges</li>
+                        <li>🏔️ <strong>Heaps (Complete Binary Tree):</strong> Trending page - Parent > Children (Max-Heap)</li>
+                        <li>🔍 <strong>BST (Binary Search Tree):</strong> Autocomplete - Left < Parent < Right</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Quiz Section -->
+            <div class="section">
+                <h2><span class="emoji-header">🎮</span> Vibe Check: Test Your Knowledge!</h2>
+                
+                <div class="quiz-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressBar">0% Complete</div>
+                    </div>
+                    
+                    <div class="quiz-question">
+                        <h3 style="margin-bottom: 20px;">Which ADT does Spotify use for "Play Next"?</h3>
+                        <div class="quiz-option" onclick="checkAnswer(this, false)">
+                            Queue (FIFO) - First added, first played
+                        </div>
+                        <div class="quiz-option" onclick="checkAnswer(this, true)">
+                            Stack (LIFO) - Last added, first played
+                        </div>
+                        <div class="quiz-option" onclick="checkAnswer(this, false)">
+                            Array - Random access to any song
+                        </div>
+                        <div class="quiz-option" onclick="checkAnswer(this, false)">
+                            Tree - Hierarchical playlist structure
+                        </div>
+                    </div>
+
+                    <div class="quiz-question" style="margin-top: 30px;">
+                        <h3 style="margin-bottom: 20px;">Instagram's social network is best represented as a:</h3>
+                        <div class="quiz-option" onclick="checkAnswer(this, false)">
+                            Stack - Latest follower on top
+                        </div>
+                        <div class="quiz-option" onclick="checkAnswer(this, false)">
+                            Queue - First follower, first in feed
+                        </div>
+                        <div class="quiz-option" onclick="checkAnswer(this, false)">
+                            Linked List - Sequential followers
+                        </div>
+                        <div class="quiz-option" onclick="checkAnswer(this, true)">
+                            Graph - Complex friend connections
+                        </div>
+                    </div>
+
+                    <button onclick="resetQuiz()" style="margin-top: 30px;">🔄 Reset Quiz</button>
+                </div>
+            </div>
+
+            <!-- Summary Section -->
+            <div class="section">
+                <h2><span class="emoji-header">💯</span> You've Unlocked: ADT Mastery!</h2>
+                
+                <div class="card" style="background: linear-gradient(135deg, #667eea, #764ba2); color: white;">
+                    <h3 style="color: white;">🏆 Achievement Unlocked!</h3>
+                    <p style="font-size: 1.1em; margin: 20px 0;">You now understand the tech behind:</p>
+                    <ul style="line-height: 2.2; font-size: 1.1em;">
+                        <li>✅ Why Instagram stories loop back (Circular Queue)</li>
+                        <li>✅ How Spotify queues work (Stack vs Queue)</li>
+                        <li>✅ Why Ctrl+Z can undo but not redo infinitely (Stack limitations)</li>
+                        <li>✅ How social networks connect everyone (Graphs)</li>
+                        <li>✅ Why some data loads faster than others (Array vs Linked List)</li>
+                    </ul>
+                </div>
+
+                <div class="meme-card" style="background: linear-gradient(135deg, #f12711, #f5af19);">
+                    FR FR, you just learned how Silicon Valley builds apps that billions use daily. That's big brain energy! 🧠⚡
+                </div>
+
+                <div class="card">
+                    <h3>🚀 Level Up Challenges:</h3>
+                    <ol style="line-height: 2.2; margin: 20px 0; font-size: 1.1em;">
+                        <li>Build a mini Spotify queue using arrays</li>
+                        <li>Create an Instagram story viewer with circular queues</li>
+                        <li>Implement a browser back button with stacks</li>
+                        <li>Design a friend recommendation system using graphs</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Notification system
+        function showNotification(message, emoji = '✨') {
+            const notification = document.getElementById('notification');
+            notification.innerHTML = `${emoji} ${message}`;
+            notification.classList.add('show');
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Spotify Stack Implementation
+        let spotifyStack = [];
+        
+        function addSong() {
+            const input = document.getElementById('songInput');
+            const song = input.value.trim();
+            
+            if (song) {
+                spotifyStack.push(song);
+                updateSpotifyDisplay();
+                input.value = '';
+                showNotification(`PUSH operation: Added "${song}" to stack TOP!`, '🎵');
+                document.getElementById('spotifyMessage').textContent = `Stack Status: Size = ${spotifyStack.length} | TOP = "${song}"`;
+            }
+        }
+        
+        function playNow() {
+            if (spotifyStack.length > 0) {
+                const song = spotifyStack.pop();
+                updateSpotifyDisplay();
+                showNotification(`POP operation: Removed "${song}" from TOP`, '▶️');
+                if (spotifyStack.length > 0) {
+                    document.getElementById('spotifyMessage').textContent = `Stack Status: Size = ${spotifyStack.length} | TOP = "${spotifyStack[spotifyStack.length - 1]}"`;
+                } else {
+                    document.getElementById('spotifyMessage').textContent = 'Stack Status: EMPTY (Stack Underflow if POP attempted)';
+                }
+            } else {
+                showNotification('Stack Underflow! Cannot POP from empty stack', '⚠️');
+                document.getElementById('spotifyMessage').textContent = 'Stack Status: EMPTY (Stack Underflow)';
+            }
+        }
+        
+        function peekSong() {
+            if (spotifyStack.length > 0) {
+                showNotification(`PEEK operation: TOP = "${spotifyStack[spotifyStack.length - 1]}"`, '👁️');
+            } else {
+                showNotification('Stack is EMPTY - nothing to PEEK', '⚠️');
+            }
+        }
+        
+        function clearPlaylist() {
+            spotifyStack = [];
+            updateSpotifyDisplay();
+            showNotification('Stack cleared - all elements POPped', '🗑️');
+            document.getElementById('spotifyMessage').textContent = 'Stack Status: EMPTY';
+        }
+        
+        function updateSpotifyDisplay() {
+            const display = document.getElementById('spotifyDisplay');
+            if (spotifyStack.length === 0) {
+                display.innerHTML = '<p style="color: white;">Stack is EMPTY. PUSH some songs! 🎶</p>';
+            } else {
+                display.innerHTML = '<div style="color: white; text-align: center;">← TOP<br></div>' + 
+                    spotifyStack.slice().reverse().map((song, index) => 
+                    `<div class="data-item" style="background: ${index === 0 ? 'linear-gradient(135deg, #1DB954, #1ED760)' : 'linear-gradient(135deg, #282828, #121212)'};">
+                        ${index === 0 ? 'TOP →' : 'Item ' + (spotifyStack.length - index - 1) + ':'} ${song}
+                    </div>`
+                ).join('');
+            }
+        }
+        
+        // Netflix Queue Implementation
+        let netflixQueue = [];
+        
+        function addShow() {
+            const input = document.getElementById('showInput');
+            const show = input.value.trim();
+            
+            if (show) {
+                netflixQueue.push(show);
+                updateNetflixDisplay();
+                input.value = '';
+                showNotification(`ENQUEUE operation: Added "${show}" to REAR`, '📺');
+                document.getElementById('netflixMessage').textContent = `Queue: FRONT = "${netflixQueue[0]}" | REAR = "${show}" | Size = ${netflixQueue.length}`;
+            }
+        }
+        
+        function watchNext() {
+            if (netflixQueue.length > 0) {
+                const show = netflixQueue.shift();
+                updateNetflixDisplay();
+                showNotification(`DEQUEUE operation: Removed "${show}" from FRONT`, '🍿');
+                if (netflixQueue.length > 0) {
+                    document.getElementById('netflixMessage').textContent = `Queue: FRONT = "${netflixQueue[0]}" | REAR = "${netflixQueue[netflixQueue.length - 1]}" | Size = ${netflixQueue.length}`;
+                } else {
+                    document.getElementById('netflixMessage').textContent = 'Queue: EMPTY (Queue Underflow if DEQUEUE attempted)';
+                }
+            } else {
+                showNotification('Queue Underflow! Cannot DEQUEUE from empty queue', '⚠️');
+                document.getElementById('netflixMessage').textContent = 'Queue: EMPTY (Queue Underflow)';
+            }
+        }
+        
+        function peekFront() {
+            if (netflixQueue.length > 0) {
+                showNotification(`FRONT element: "${netflixQueue[0]}"`, '👁️');
+            } else {
+                showNotification('Queue is EMPTY - no FRONT element', '⚠️');
+            }
+        }
+        
+        function clearShows() {
+            netflixQueue = [];
+            updateNetflixDisplay();
+            showNotification('Queue cleared - all elements DEQUEUEd', '🧹');
+            document.getElementById('netflixMessage').textContent = 'Queue: FRONT = NULL | REAR = NULL';
+        }
+        
+        function updateNetflixDisplay() {
+            const display = document.getElementById('netflixDisplay');
+            if (netflixQueue.length === 0) {
+                display.innerHTML = '<p style="color: white;">Queue is EMPTY. ENQUEUE some shows! 🍿</p>';
+            } else {
+                display.innerHTML = '<div style="color: white;">FRONT →</div>' + 
+                    netflixQueue.map((show, index) => 
+                    `<div class="data-item" style="background: ${index === 0 ? 'linear-gradient(135deg, #E50914, #B20710)' : 'linear-gradient(135deg, #564d4d, #221f1f)'};">
+                        ${index === 0 ? 'FRONT:' : index === netflixQueue.length - 1 ? 'REAR:' : 'Pos ' + index + ':'} ${show}
+                    </div>`
+                ).join('') + '<div style="color: white;">← REAR</div>';
+            }
+        }
+        
+        // Browser History (Linked List)
+        class HistoryNode {
+            constructor(url) {
+                this.url = url;
+                this.next = null;
+            }
+        }
+        
+        let browserHistory = null;
+        
+        function visitSite() {
+            const urlInput = document.getElementById('urlInput');
+            const posInput = document.getElementById('urlPosition');
+            const url = urlInput.value.trim();
+            const position = parseInt(posInput.value) || 0;
+            
+            if (url) {
+                const newNode = new HistoryNode(url);
+                
+                if (position === 0 || !browserHistory) {
+                    newNode.next = browserHistory;
+                    browserHistory = newNode;
+                } else {
+                    let current = browserHistory;
+                    let count = 0;
+                    while (current && count < position - 1) {
+                        current = current.next;
+                        count++;
+                    }
+                    if (current) {
+                        newNode.next = current.next;
+                        current.next = newNode;
+                    }
+                }
+                
+                updateBrowserDisplay();
+                urlInput.value = '';
+                posInput.value = '';
+                showNotification(`Visited: ${url}`, '🌐');
+            }
+        }
+        
+        function deleteSite() {
+            const urlInput = document.getElementById('urlInput');
+            const url = urlInput.value.trim();
+            
+            if (url && browserHistory) {
+                if (browserHistory.url === url) {
+                    browserHistory = browserHistory.next;
+                    updateBrowserDisplay();
+                    showNotification(`Deleted: ${url}`, '🗑️');
+                } else {
+                    let current = browserHistory;
+                    while (current.next && current.next.url !== url) {
+                        current = current.next;
+                    }
+                    if (current.next) {
+                        current.next = current.next.next;
+                        updateBrowserDisplay();
+                        showNotification(`Deleted: ${url}`, '🗑️');
+                    } else {
+                        showNotification(`${url} not found!`, '❌');
+                    }
+                }
+                urlInput.value = '';
+            }
+        }
+        
+        function findSite() {
+            const urlInput = document.getElementById('urlInput');
+            const url = urlInput.value.trim();
+            
+            if (url) {
+                let current = browserHistory;
+                let position = 0;
+                while (current) {
+                    if (current.url === url) {
+                        showNotification(`Found ${url} at position ${position}`, '✅');
+                        return;
+                    }
+                    current = current.next;
+                    position++;
+                }
+                showNotification(`${url} not in history`, '❌');
+            }
+        }
+        
+        function clearHistory() {
+            browserHistory = null;
+            updateBrowserDisplay();
+            showNotification('History cleared!', '🧹');
+        }
+        
+        function updateBrowserDisplay() {
+            const display = document.getElementById('browserDisplay');
+            if (!browserHistory) {
+                display.innerHTML = '<p style="color: #666;">No browsing history yet</p>';
+            } else {
+                let html = '';
+                let current = browserHistory;
+                while (current) {
+                    html += `<div class="data-item" style="background: linear-gradient(135deg, #4285F4, #34A853);">
+                        🔗 ${current.url}
+                    </div>`;
+                    if (current.next) {
+                        html += '<span style="padding: 0 10px; color: #666;">→</span>';
+                    }
+                    current = current.next;
+                }
+                display.innerHTML = html;
+            }
+        }
+        
+        // Instagram Stories (Circular Queue)
+        let stories = new Array(6).fill(null);
+        let storyFront = -1, storyRear = -1, currentStory = -1;
+        
+        function addStory() {
+            const input = document.getElementById('storyInput');
+            const story = input.value.trim();
+            
+            if (story) {
+                if ((storyRear + 1) % 6 === storyFront) {
+                    showNotification('Story queue full!', '📵');
+                    return;
+                }
+                
+                if (storyFront === -1) {
+                    storyFront = 0;
+                    currentStory = 0;
+                }
+                storyRear = (storyRear + 1) % 6;
+                stories[storyRear] = story;
+                updateStoryDisplay();
+                input.value = '';
+                showNotification(`Added ${story}'s story!`, '📸');
+            }
+        }
+        
+        function viewNext() {
+            if (storyFront === -1) {
+                showNotification('No stories to view!', '😢');
+                return;
+            }
+            
+            currentStory = (currentStory + 1) % 6;
+            if (stories[currentStory] === null) {
+                currentStory = storyFront;
+            }
+            
+            updateStoryDisplay();
+            showNotification(`Viewing: ${stories[currentStory]}`, '👀');
+        }
+        
+        function clearStories() {
+            stories = new Array(6).fill(null);
+            storyFront = storyRear = currentStory = -1;
+            updateStoryDisplay();
+            showNotification('All stories cleared!', '🗑️');
+        }
+        
+        function updateStoryDisplay() {
+            const display = document.getElementById('storyDisplay');
+            if (storyFront === -1) {
+                display.innerHTML = '<p style="color: white;">No stories to view rn 📱</p>';
+            } else {
+                display.innerHTML = stories.map((story, index) => {
+                    if (story === null) return '';
+                    const isCurrent = index === currentStory;
+                    return `<div class="data-item" style="background: ${isCurrent ? 
+                        'linear-gradient(135deg, #F58529, #DD2A7B, #8134AF)' : 
+                        'linear-gradient(135deg, #515BD4, #8134AF)'};">
+                        ${isCurrent ? '👁️' : '📸'} ${story}
+                    </div>`;
+                }).join('');
+            }
+        }
+        
+        // Tab switching
+        function switchADTTab(tabName) {
+            const demos = ['spotify', 'netflix', 'browser', 'insta'];
+            demos.forEach(demo => {
+                document.getElementById(demo + '-demo').style.display = 'none';
+            });
+            
+            document.getElementById(tabName + '-demo').style.display = 'block';
+            
+            // Update tab active state
+            const tabs = event.target.parentElement.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+        
+        function switchTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                if (!content.id.includes('-demo')) {
+                    content.classList.remove('active');
+                }
+            });
+            
+            // Show selected tab content
+            document.getElementById(tabName).classList.add('active');
+            
+            // Update tab active state
+            const tabs = event.target.parentElement.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+        
+        // Quiz functionality
+        let correctAnswers = 0;
+        let totalQuestions = 2;
+        
+        function checkAnswer(element, isCorrect) {
+            if (element.classList.contains('correct') || element.classList.contains('incorrect')) {
+                return;
+            }
+            
+            if (isCorrect) {
+                element.classList.add('correct');
+                correctAnswers++;
+                showNotification('Correct! Big brain moment! 🧠', '✅');
+            } else {
+                element.classList.add('incorrect');
+                showNotification('Not quite, but you got this!', '❌');
+            }
+            
+            const progress = (correctAnswers / totalQuestions) * 100;
+            const progressBar = document.getElementById('progressBar');
+            progressBar.style.width = progress + '%';
+            progressBar.textContent = Math.round(progress) + '% Complete';
+            
+            element.parentElement.querySelectorAll('.quiz-option').forEach(option => {
+                option.style.pointerEvents = 'none';
+            });
+            
+            if (correctAnswers === totalQuestions) {
+                setTimeout(() => {
+                    showNotification('Perfect score! You understood the assignment! 💯', '🎉');
+                }, 500);
+            }
+        }
+        
+        function resetQuiz() {
+            correctAnswers = 0;
+            document.querySelectorAll('.quiz-option').forEach(option => {
+                option.classList.remove('correct', 'incorrect');
+                option.style.pointerEvents = 'auto';
+            });
+            document.getElementById('progressBar').style.width = '0%';
+            document.getElementById('progressBar').textContent = '0% Complete';
+            showNotification('Quiz reset! Let\'s go again!', '🔄');
+        }
+    </script>
+</body>
+</html>
